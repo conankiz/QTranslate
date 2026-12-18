@@ -1,0 +1,26 @@
+# Build output / artifacts
+target/
+build/
+out/
+.gradle/
+.kotlin/
+*.jar
+*.class
+*.zip
+*.lockfile
+# VCS / IDE
+.git/
+.idea/
+*.iml
+# Docs & static assets
+docs/
+assets/
+icons/
+THIRD_PARTY_LICENSES/
+LICENSES/
+**/src/main/resources/**/assets/
+# Static language / dictionary files
+languages/
+**/localization/
+themes/
+*.toml.bak
