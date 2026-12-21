@@ -131,6 +131,7 @@ profile_name_prompt = "Tên cho bố cục này"
 profile_replace_title = "Thay thế bố cục"
 profile_replace_message = "Bố cục đã lưu %s đã tồn tại. Thay thế?"
 profile_full_message = "Bạn có thể giữ tối đa %d bố cục đã lưu. Lưu với tên đã có để thay thế một bố cục."
+glossary = "Từ điển cá nhân…"
 
 [document_translation]
 title = "Dịch tài liệu"
@@ -733,6 +734,14 @@ restore_tooltip = "Nhấp đúp để khôi phục bản dịch này"
 search_placeholder = "Tìm trong văn bản gốc hoặc bản dịch"
 no_matches = "Không có mục lịch sử nào khớp."
 delete_selected = "Xóa"
+
+[glossary_dialog]
+title = "Từ điển cá nhân"
+column_source = "Thuật ngữ"
+column_target = "Luôn dịch thành"
+column_language = "Ngôn ngữ đích"
+hint = "Thuật ngữ đã ghim được giữ nguyên trong mọi bản dịch. Để trống ngôn ngữ để áp dụng cho mọi ngôn ngữ đích, hoặc nhập mã như vi hay en."
+add = "Thêm thuật ngữ"
 
 [dictionary_dialog]
 title = "Từ điển"

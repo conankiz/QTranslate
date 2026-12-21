@@ -109,6 +109,8 @@ class MainAppFrame(
     private val ocrTranslator: com.github.ahatem.qtranslate.core.ocr.workspace.OcrWorkspaceTranslator? = null,
     /** The application's own secrets, for the proxy password on the Network settings page. */
     private val appSecrets: AppSecretStore? = null,
+    /** The personal glossary. Null in frames without one, which then offer no glossary editor. */
+    private val glossaryRepository: com.github.ahatem.qtranslate.core.glossary.GlossaryRepository? = null,
     /**
      * The single entry point into application shutdown, invoked once every exit route (main
      * window EXIT close, tray Exit, close-dialog Exit) has disposed the frame. Receives the
@@ -143,6 +145,9 @@ class MainAppFrame(
     private val aboutDialog by lazy { InfoDialog(this) }
     private val updateDialog by lazy { UpdateDialog(this) }
     private val historyDialog by lazy { HistoryDialog(this) }
+    private val glossaryDialog by lazy {
+        com.github.ahatem.qtranslate.ui.swing.glossary.GlossaryDialog(this) { terms -> glossaryRepository?.update(terms) }
+    }
     private val dictionaryDialog by lazy { DictionaryDialog(this, iconManager) }
     private val loadingIndicator by lazy { LoadingIndicator(this) }
 
@@ -1450,6 +1455,7 @@ class MainAppFrame(
             onShowImageSearch = { showImageSearchDialog() },
             onRecognizeText = { openSnippingTool() },
             onShowHistory = { showHistoryDialog() },
+            onShowGlossary = { showGlossaryDialog() },
             onTranslateDocument = { documentTranslationDialog.open() },
             onShowSettings = { openSettingsDialog() },
             onShowHowToUse = { openUrl("https://github.com/ahatem/QTranslate/wiki") },
@@ -1497,6 +1503,7 @@ class MainAppFrame(
             imageSearch = localizer.getString("system_tray_menu.image_search"),
             recognizeText = localizer.getString("system_tray_menu.recognize_text"),
             history = localizer.getString("system_tray_menu.history"),
+            glossary = if (glossaryRepository != null) localizer.getString("main_window_main_menu.glossary") else "",
             translateDocument = localizer.getString("main_window_main_menu.translate_document"),
             settings = localizer.getString("main_window_main_menu.settings"),
             help = localizer.getString("main_window_main_menu.help_submenu"),
@@ -2183,6 +2190,25 @@ class MainAppFrame(
                 textSource = TextSource.Input,
                 text = word,
                 language = mainStore.state.value.dictionaryLanguage
+            )
+        )
+    }
+
+    private fun showGlossaryDialog() {
+        val repository = glossaryRepository ?: return
+        glossaryDialog.applyComponentOrientation(componentOrientation)
+        glossaryDialog.open(
+            terms = repository.terms.value,
+            strings = com.github.ahatem.qtranslate.ui.swing.glossary.GlossaryDialogStrings(
+                title = localizer.getString("glossary_dialog.title"),
+                columnSource = localizer.getString("glossary_dialog.column_source"),
+                columnTarget = localizer.getString("glossary_dialog.column_target"),
+                columnLanguage = localizer.getString("glossary_dialog.column_language"),
+                hint = localizer.getString("glossary_dialog.hint"),
+                add = localizer.getString("glossary_dialog.add"),
+                delete = localizer.getString("common.delete"),
+                save = localizer.getString("common.save"),
+                close = localizer.getString("common.close"),
             )
         )
     }

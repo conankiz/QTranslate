@@ -1,5 +1,7 @@
 package com.github.ahatem.qtranslate.core.workspace.translation
 
+import com.github.ahatem.qtranslate.core.glossary.GlossaryTerm
+import com.github.ahatem.qtranslate.core.glossary.translateWithGlossary
 import com.github.ahatem.qtranslate.api.language.LanguageCode
 import com.github.ahatem.qtranslate.api.plugin.SupportedLanguages
 import com.github.ahatem.qtranslate.api.plugin.ServiceRole
@@ -35,7 +37,9 @@ data class ParallelComparisonRequest(
 class ParallelComparisonUseCase(
     private val scope: CoroutineScope,
     private val activeServiceManager: ActiveServiceManager,
-    loggerFactory: LoggerFactory
+    loggerFactory: LoggerFactory,
+    /** The pinned terms every compared translator keeps, so the results stay comparable. */
+    private val glossaryTerms: () -> List<GlossaryTerm> = { emptyList() }
 ) {
     private val logger = loggerFactory.getLogger("ParallelComparisonUseCase")
     private val ownershipLock = Any()
@@ -168,12 +172,13 @@ class ParallelComparisonUseCase(
 
                     try {
                         val response = withTimeoutOrNull(AppConstants.TRANSLATION_TIMEOUT_MS) {
-                            translator.translate(
+                            translator.translateWithGlossary(
                                 TranslationRequest(
                                     text = request.text,
                                     sourceLanguage = request.sourceLanguage,
                                     targetLanguage = request.targetLanguage
-                                )
+                                ),
+                                glossaryTerms()
                             )
                         }
                         if (response == null) {

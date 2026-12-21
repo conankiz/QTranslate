@@ -131,6 +131,7 @@ profile_name_prompt = "Name for this layout"
 profile_replace_title = "Replace Layout"
 profile_replace_message = "The saved layout %s already exists. Replace it?"
 profile_full_message = "You can keep up to %d saved layouts. Save under an existing name to replace one."
+glossary = "Glossary…"
 
 [document_translation]
 title = "Translate Document"
@@ -793,6 +794,14 @@ restore_tooltip = "Double-click to restore this translation"
 search_placeholder = "Search source or translation"
 no_matches = "No history entries match your search."
 delete_selected = "Delete"
+
+[glossary_dialog]
+title = "Personal Glossary"
+column_source = "Term"
+column_target = "Always translate as"
+column_language = "Target language"
+hint = "Pinned terms are kept in every translation. Leave the language empty to apply a term to every target language, or enter a code such as vi or en."
+add = "Add Term"
 
 [dictionary_dialog]
 title = "Dictionary"

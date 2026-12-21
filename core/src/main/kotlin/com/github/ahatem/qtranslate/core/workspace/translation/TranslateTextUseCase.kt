@@ -5,6 +5,8 @@ import com.github.ahatem.qtranslate.api.language.LanguageCode
 import com.github.ahatem.qtranslate.api.plugin.NotificationType
 import com.github.ahatem.qtranslate.api.translator.TranslationRequest
 import com.github.ahatem.qtranslate.api.translator.Translator
+import com.github.ahatem.qtranslate.core.glossary.GlossaryTerm
+import com.github.ahatem.qtranslate.core.glossary.translateWithGlossary
 import com.github.ahatem.qtranslate.core.history.HistoryRepository
 import com.github.ahatem.qtranslate.core.history.HistorySnapshot
 import com.github.ahatem.qtranslate.core.main.mvi.MainState
@@ -68,7 +70,9 @@ class TranslateTextUseCase(
     private val summarizeUseCase: SummarizeUseCase,
     private val rewriteUseCase: RewriteUseCase,
     loggerFactory: LoggerFactory,
-    private val parallelComparisonUseCase: ParallelComparisonUseCase? = null
+    private val parallelComparisonUseCase: ParallelComparisonUseCase? = null,
+    /** The pinned terms the primary translation keeps; read at each request. */
+    private val glossaryTerms: () -> List<GlossaryTerm> = { emptyList() }
 ) {
     private val logger: Logger = loggerFactory.getLogger("TranslateTextUseCase")
     private val requestOwner = TranslationRequestOwner()
@@ -253,7 +257,7 @@ class TranslateTextUseCase(
                 )
 
                 val result = withTimeoutOrNull(AppConstants.TRANSLATION_TIMEOUT_MS) {
-                    translator.translate(request)
+                    translator.translateWithGlossary(request, glossaryTerms())
                 }
 
                 if (result == null) {
@@ -428,7 +432,7 @@ class TranslateTextUseCase(
         )
 
         val retryResult = withTimeoutOrNull(AppConstants.TRANSLATION_TIMEOUT_MS) {
-            translator.translate(retryRequest)
+            translator.translateWithGlossary(retryRequest, glossaryTerms())
         }
 
         if (retryResult == null) {
