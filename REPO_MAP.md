@@ -15,6 +15,8 @@
 - Popup: `ui-swing/.../quicktranslate/QuickTranslateDialog.kt`, `main/PopupDismissalPolicy.kt`
 - Tray: `ui-swing/.../main/TrayIconBinding.kt`; main window: `main/MainAppFrame.kt`
 - Config: `core/.../settings/data/SettingsRepository.kt`, `Configuration.kt`, `ConfigMigrator.kt`
+- History: `core/.../core/history/` (HistoryRepository → DataStore `history.preferences_pb`, JSON, max 1000; `removeHistoryEntry` in HistoryNavigation.kt); intents `ClearHistory`/`DeleteHistoryEntry` in MainStore; dialog + search `ui-swing/.../history/HistoryDialog.kt`; 🕘 button `main/history/TranslationHistoryBar.kt`
+- Glossary: `core/.../core/glossary/` (GlossaryTerm + protect/restore placeholders, GlossaryRepository → `glossary.preferences_pb`, `Translator.translateWithGlossary`); hooked in `core/workspace/translation/TranslateTextUseCase.kt` + `ParallelComparisonUseCase.kt` via `glossaryTerms` lambda (wired in `app/AppDependencies.kt`); editor `ui-swing/.../glossary/GlossaryDialog.kt` (Options menu)
 - Plugin loading: `core/.../core/plugin/PluginLoader.kt`, `PluginManager.kt`, `PluginManifest.kt`
 (`...` = `src/main/kotlin/com/github/ahatem/qtranslate`)
 
