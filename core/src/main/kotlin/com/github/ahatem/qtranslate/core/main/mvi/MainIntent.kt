@@ -163,6 +163,9 @@ sealed interface MainIntent : UiIntent {
     /** User clicked "Clear All" in the History dialog. */
     data object ClearHistory : MainIntent
 
+    /** User deleted one entry in the History dialog. Removes the first entry equal to [snapshot]. */
+    data class DeleteHistoryEntry(val snapshot: HistorySnapshot) : MainIntent
+
     // ---- Application actions ----
 
     /** User requested a check for application updates. */

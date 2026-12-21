@@ -64,6 +64,7 @@ backward_tooltip = "Quay lại lịch sử dịch"
 forward_tooltip = "Tiến tới lịch sử dịch"
 image_translate_tooltip = "Chụp và dịch văn bản từ một vùng trên màn hình"
 document_translate_tooltip = "Dịch tài liệu trong khi vẫn giữ nguyên định dạng"
+history_tooltip = "Mở lịch sử dịch"
 
 [main_window_language_bar]
 clear_tooltip = "Xóa văn bản nhập"
@@ -729,6 +730,9 @@ column_languages = "Ngôn ngữ"
 column_service = "Dịch vụ"
 empty_message = "Chưa có lịch sử dịch nào."
 restore_tooltip = "Nhấp đúp để khôi phục bản dịch này"
+search_placeholder = "Tìm trong văn bản gốc hoặc bản dịch"
+no_matches = "Không có mục lịch sử nào khớp."
+delete_selected = "Xóa"
 
 [dictionary_dialog]
 title = "Từ điển"

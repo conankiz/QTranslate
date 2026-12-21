@@ -4,15 +4,23 @@ import com.formdev.flatlaf.util.UIScale
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.Frame
+import java.awt.event.KeyEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import javax.swing.*
+import javax.swing.event.DocumentEvent
+import javax.swing.event.DocumentListener
 import javax.swing.table.AbstractTableModel
 import javax.swing.table.DefaultTableCellRenderer
 
 class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
 
     private var state: HistoryDialogState? = null
+
+    /** What the table shows: [state]'s entries narrowed by the search field. */
+    private var visibleEntries: List<HistoryEntryState> = emptyList()
+
+    private val searchField = JTextField()
 
     private val tableModel = HistoryTableModel()
     private val table = JTable(tableModel).apply {
@@ -33,6 +41,7 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
     private val cardPanel = JPanel(java.awt.CardLayout())
 
     private val clearAllButton = JButton()
+    private val deleteButton = JButton()
     private val closeButton = JButton()
 
     init {
@@ -50,6 +59,8 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
         val buttonPanel = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.X_AXIS)
             add(clearAllButton)
+            add(Box.createHorizontalStrut(UIScale.scale(8)))
+            add(deleteButton)
             add(Box.createHorizontalGlue())
             add(closeButton)
         }
@@ -57,6 +68,7 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
 
         contentPane = JPanel(BorderLayout(0, 12)).apply {
             border = BorderFactory.createEmptyBorder(16, 16, 16, 16)
+            add(searchField, BorderLayout.NORTH)
             add(cardPanel, BorderLayout.CENTER)
             add(buttonPanel, BorderLayout.SOUTH)
         }
@@ -73,6 +85,29 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
         clearAllButton.addActionListener {
             state?.onClearAll?.invoke()
         }
+        deleteButton.isEnabled = false
+        deleteButton.addActionListener { deleteSelected() }
+        table.selectionModel.addListSelectionListener {
+            deleteButton.isEnabled = table.selectedRow >= 0
+        }
+        table.getInputMap(JComponent.WHEN_FOCUSED)
+            .put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "deleteHistoryEntry")
+        table.actionMap.put("deleteHistoryEntry", object : AbstractAction() {
+            override fun actionPerformed(e: java.awt.event.ActionEvent) = deleteSelected()
+        })
+        table.getInputMap(JComponent.WHEN_FOCUSED)
+            .put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "restoreHistoryEntry")
+        table.actionMap.put("restoreHistoryEntry", object : AbstractAction() {
+            override fun actionPerformed(e: java.awt.event.ActionEvent) {
+                if (table.selectedRow >= 0) restoreRow(table.selectedRow)
+            }
+        })
+
+        searchField.document.addDocumentListener(object : DocumentListener {
+            override fun insertUpdate(e: DocumentEvent) = applyFilter()
+            override fun removeUpdate(e: DocumentEvent) = applyFilter()
+            override fun changedUpdate(e: DocumentEvent) = applyFilter()
+        })
         closeButton.addActionListener {
             isVisible = false
         }
@@ -93,15 +128,15 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
             newState.columnLanguages,
             newState.columnService
         )
-        tableModel.setEntries(newState.entries)
+        searchField.putClientProperty("JTextField.placeholderText", newState.searchPlaceholder)
+        searchField.putClientProperty("JTextField.showClearButton", true)
+        applyFilter()
 
-        emptyLabel.text = newState.emptyMessage
         clearAllButton.text = newState.clearAllLabel
+        clearAllButton.isEnabled = newState.entries.isNotEmpty()
+        deleteButton.text = newState.deleteLabel
         closeButton.text = newState.closeLabel
         table.toolTipText = newState.restoreTooltip
-
-        val card = if (newState.entries.isEmpty()) "empty" else "table"
-        (cardPanel.layout as java.awt.CardLayout).show(cardPanel, card)
 
         if (!isVisible) {
             pack()
@@ -112,9 +147,26 @@ class HistoryDialog(owner: Frame) : JDialog(null as Frame?, false) {
         }
     }
 
+    private fun applyFilter() {
+        val current = state ?: return
+        visibleEntries = filterHistoryEntries(current.entries, searchField.text)
+        tableModel.setEntries(visibleEntries)
+
+        emptyLabel.text = if (current.entries.isEmpty()) current.emptyMessage else current.noMatchesMessage
+        val card = if (visibleEntries.isEmpty()) "empty" else "table"
+        (cardPanel.layout as java.awt.CardLayout).show(cardPanel, card)
+        deleteButton.isEnabled = table.selectedRow >= 0
+    }
+
     private fun restoreRow(row: Int) {
-        val entry = state?.entries?.getOrNull(row) ?: return
+        val entry = visibleEntries.getOrNull(row) ?: return
         state?.onEntrySelected?.invoke(entry.snapshot)
+    }
+
+    private fun deleteSelected() {
+        val row = table.selectedRow
+        val entry = visibleEntries.getOrNull(row) ?: return
+        state?.onDelete?.invoke(entry.snapshot)
     }
 
     private fun applyColumnRenderers(centerRenderer: DefaultTableCellRenderer) {

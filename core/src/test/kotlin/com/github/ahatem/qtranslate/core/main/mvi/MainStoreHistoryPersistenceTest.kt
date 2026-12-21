@@ -52,6 +52,43 @@ class MainStoreHistoryPersistenceTest {
     }
 
     @Test
+    fun `deleting a history entry persists and removes only that entry`() = runTest {
+        val kept = HistorySnapshot("kept", "k", "en", "fr", "translator", 1L)
+        val removed = HistorySnapshot("removed", "r", "en", "fr", "translator", 2L)
+        val data = InMemoryHistoryStore(listOf(kept, removed))
+        val fixture = fixture(data)
+        try {
+            advanceUntilIdle()
+            fixture.store.dispatch(MainIntent.DeleteHistoryEntry(removed))
+            advanceUntilIdle()
+
+            assertEquals(listOf(kept), fixture.store.state.value.history)
+            assertEquals(1, fixture.store.state.value.historyIndex)
+            assertEquals(
+                listOf(kept),
+                Json.decodeFromString(data.state.value[stringPreferencesKey("translation_history_json")]!!),
+            )
+        } finally {
+            fixture.cleanUp()
+        }
+    }
+
+    @Test
+    fun `failed history delete keeps the entry visible`() = runTest {
+        val entry = HistorySnapshot("input", "output", "en", "fr", "translator", 1L)
+        val fixture = fixture(FailingHistoryStore(listOf(entry)))
+        try {
+            advanceUntilIdle()
+            fixture.store.dispatch(MainIntent.DeleteHistoryEntry(entry))
+            advanceUntilIdle()
+
+            assertEquals(listOf(entry), fixture.store.state.value.history)
+        } finally {
+            fixture.cleanUp()
+        }
+    }
+
+    @Test
     fun `history write failure does not fail a successful translation`() = runTest {
         val fixture = fixture(FailingHistoryStore(emptyList()))
         try {
@@ -84,6 +121,15 @@ class MainStoreHistoryPersistenceTest {
         override val data: Flow<Preferences> = MutableStateFlow(preferences)
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
             throw IOException("disk unavailable")
+    }
+
+    private class InMemoryHistoryStore(entries: List<HistorySnapshot>) : DataStore<Preferences> {
+        val state = MutableStateFlow<Preferences>(
+            mutablePreferencesOf(stringPreferencesKey("translation_history_json") to Json.encodeToString(entries))
+        )
+        override val data: Flow<Preferences> = state
+        override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+            transform(state.value).also { state.value = it }
     }
 
     private class EchoTranslator : Translator {
