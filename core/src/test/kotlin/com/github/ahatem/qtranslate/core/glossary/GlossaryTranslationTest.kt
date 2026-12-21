@@ -8,6 +8,7 @@ import com.github.ahatem.qtranslate.api.translator.TranslationResponse
 import com.github.ahatem.qtranslate.api.translator.Translator
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.get
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +23,7 @@ class GlossaryTranslationTest {
 
         val result = translator.translateWithGlossary(request, terms)
 
-        assertEquals("mở đám mây bảng điều khiển", result.value.translatedText)
+        assertEquals("mở đám mây bảng điều khiển", result.get()!!.translatedText)
         assertEquals(listOf("open the QTG0Z console"), translator.received)
     }
 
@@ -31,7 +32,7 @@ class GlossaryTranslationTest {
 
         val result = translator.translateWithGlossary(request, terms)
 
-        assertEquals("open the cloud console", result.value.translatedText)
+        assertEquals("open the cloud console", result.get()!!.translatedText)
         assertEquals(listOf("open the QTG0Z console", "open the cloud console"), translator.received)
     }
 

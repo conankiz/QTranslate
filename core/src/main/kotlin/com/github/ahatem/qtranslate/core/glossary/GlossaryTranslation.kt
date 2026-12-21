@@ -6,6 +6,7 @@ import com.github.ahatem.qtranslate.api.translator.TranslationResponse
 import com.github.ahatem.qtranslate.api.translator.Translator
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.getOrElse
 
 /**
  * Translates [request], keeping every pinned term in [terms] as its pinned target.
@@ -23,9 +24,7 @@ suspend fun Translator.translateWithGlossary(
         ?: return translate(request)
 
     val result = translate(request.copy(text = protected.text))
-    if (!result.isOk) return result
-
-    val response = result.value
+    val response = result.getOrElse { return result }
     val restored = restoreGlossaryTerms(response.translatedText, protected)
         ?: return translate(request)
     return Ok(response.copy(translatedText = restored, alternatives = emptyList(), transliteration = null))
