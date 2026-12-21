@@ -1,5 +1,6 @@
 package com.github.ahatem.qtranslate.app
 
+import com.github.ahatem.qtranslate.core.glossary.GlossaryRepository
 import com.github.ahatem.qtranslate.core.history.HistoryRepository
 import com.github.ahatem.qtranslate.core.localization.LanguageTomlParser
 import com.github.ahatem.qtranslate.core.localization.LocalizationManager
@@ -41,6 +42,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -64,6 +66,8 @@ class AppDependencies(
     val mainStore: MainStore,
     val ocrExtractionUseCase: OcrExtractionUseCase,
     val translateStringUseCase: TranslateStringUseCase,
+    /** The personal glossary: pinned terms that translation keeps. */
+    val glossaryRepository: GlossaryRepository,
     val settingsStore: SettingsStore,
     val pluginManager: PluginManager,
     val iconManager: IconManager,
@@ -196,6 +200,14 @@ suspend fun buildDependencies(
         storageScope     = appScope
     )
 
+    val glossaryRepo = GlossaryRepository(
+        appDataDirectory = appData,
+        logger           = loggerFactory.getLogger("GlossaryRepository"),
+        json             = appJson,
+        storageScope     = appScope
+    )
+    appScope.launch { glossaryRepo.load() }
+
     val audioPlayer = JLayerAudioPlayer(
         scope  = appScope,
         logger = loggerFactory.getLogger("AudioPlayer")
@@ -255,7 +267,8 @@ suspend fun buildDependencies(
     val parallelComparisonUseCase = ParallelComparisonUseCase(
         scope = appScope,
         activeServiceManager = activeServiceManager,
-        loggerFactory = loggerFactory
+        loggerFactory = loggerFactory,
+        glossaryTerms = { glossaryRepo.terms.value }
     )
 
     val translateUseCase = TranslateTextUseCase(
@@ -266,7 +279,8 @@ suspend fun buildDependencies(
         summarizeUseCase     = summarizeUseCase,
         rewriteUseCase       = rewriteUseCase,
         loggerFactory        = loggerFactory,
-        parallelComparisonUseCase = parallelComparisonUseCase
+        parallelComparisonUseCase = parallelComparisonUseCase,
+        glossaryTerms        = { glossaryRepo.terms.value }
     )
 
     val lookupWordUseCase = LookupWordUseCase(
@@ -322,6 +336,7 @@ suspend fun buildDependencies(
         mainStore           = mainStore,
         ocrExtractionUseCase = ocrExtractionUseCase,
         translateStringUseCase = translateStringUseCase,
+        glossaryRepository  = glossaryRepo,
         settingsStore       = settingsStore,
         pluginManager       = pluginManager,
         appSecrets          = appSecrets,

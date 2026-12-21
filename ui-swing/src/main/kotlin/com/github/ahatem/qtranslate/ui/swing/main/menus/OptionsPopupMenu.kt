@@ -62,6 +62,8 @@ data class MenuStrings(
     val showStatusBar: String,
     /** The region submenus and saved layouts; the menu has none of them when this is null. */
     val layoutMenu: LayoutMenuStrings? = null,
+    /** The glossary editor's entry; the menu has none when this is blank. */
+    val glossary: String = "",
 )
 
 data class MenuActions(
@@ -91,6 +93,8 @@ data class MenuActions(
     val onSaveLayoutProfile: () -> Unit = {},
     /** Opens Settings on the Layout page. */
     val onManageLayouts: () -> Unit = {},
+    /** Opens the personal glossary editor. */
+    val onShowGlossary: () -> Unit = {},
 )
 
 internal class LayoutPresetsMenu(
@@ -271,6 +275,11 @@ class MainMenuPopup(
             applyShortcutHint(shortcutHints, HotkeyAction.SHOW_HISTORY)
             addActionListener { actions.onShowHistory() }
         })
+        if (strings.glossary.isNotBlank()) {
+            add(JMenuItem(strings.glossary).apply {
+                addActionListener { actions.onShowGlossary() }
+            })
+        }
         add(JSeparator())
         add(JMenuItem(strings.settings).apply {
             applyShortcutHint(shortcutHints, HotkeyAction.OPEN_SETTINGS)

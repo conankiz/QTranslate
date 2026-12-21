@@ -238,6 +238,7 @@ fun main(args: Array<String>) = runBlocking {
             ocrExtractionUseCase = deps.ocrExtractionUseCase,
             initiallyHidden  = startHidden,
             appSecrets       = deps.appSecrets,
+            glossaryRepository = deps.glossaryRepository,
             translateString  = { text, target ->
                 deps.translateStringUseCase(text, target).fold(
                     success = { Result.success(it) },

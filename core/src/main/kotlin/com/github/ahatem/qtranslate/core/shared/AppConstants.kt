@@ -72,6 +72,9 @@ object AppConstants {
     /** History DataStore file name. */
     const val DATASTORE_HISTORY_FILE = "history.preferences_pb"
 
+    /** Glossary (pinned terms) DataStore file name. */
+    const val DATASTORE_GLOSSARY_FILE = "glossary.preferences_pb"
+
     /** Maximum history entries to keep. */
     const val MAX_HISTORY_ENTRIES = 1000
 }
