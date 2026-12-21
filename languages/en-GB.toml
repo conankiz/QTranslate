@@ -64,6 +64,7 @@ backward_tooltip = "Go backward in translation history"
 forward_tooltip = "Go forward in translation history"
 image_translate_tooltip = "Capture and translate text from an area on screen"
 document_translate_tooltip = "Translate a document while preserving its formatting"
+history_tooltip = "Open translation history"
 
 [main_window_language_bar]
 clear_tooltip = "Clear input text"
@@ -754,6 +755,9 @@ column_languages = "Languages"
 column_service = "Service"
 empty_message = "No translations in history yet."
 restore_tooltip = "Double-click to restore this translation"
+search_placeholder = "Search source or translation"
+no_matches = "No history entries match your search."
+delete_selected = "Delete"
 
 [dictionary_dialog]
 title = "Dictionary"

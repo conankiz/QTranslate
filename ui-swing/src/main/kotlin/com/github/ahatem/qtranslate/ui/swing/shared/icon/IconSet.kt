@@ -169,6 +169,7 @@ object Icons {
     val UNPIN get() = IconSet.path("unpin")
     val NAV_BACK get() = IconSet.path("nav-back")
     val NAV_FORWARD get() = IconSet.path("nav-forward")
+    val HISTORY get() = IconSet.path("history")
 
     // ── Services ──────────────────────────────────────────────────────────────
     val TRANSLATE get() = IconSet.path("translate")

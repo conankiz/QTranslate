@@ -8,8 +8,10 @@ import com.github.ahatem.qtranslate.core.document.DocumentTranslationSession
 import com.github.ahatem.qtranslate.core.document.DocumentTranslationRequest
 import com.github.ahatem.qtranslate.core.document.DocumentTranslationUseCase
 import com.github.ahatem.qtranslate.core.history.HistoryRepository
+import com.github.ahatem.qtranslate.core.history.HistorySnapshot
 import com.github.ahatem.qtranslate.core.history.previousHistory
 import com.github.ahatem.qtranslate.core.history.nextHistory
+import com.github.ahatem.qtranslate.core.history.removeHistoryEntry
 import com.github.ahatem.qtranslate.core.history.restoredHistoryIndex
 import com.github.ahatem.qtranslate.core.localization.getDisplayName
 import com.github.ahatem.qtranslate.core.main.domain.language.LanguageSelectionCompat
@@ -551,6 +553,7 @@ class MainStore(
             MainIntent.CycleTargetLanguage -> handleCycleTargetLanguage()
             is MainIntent.RestoreHistoryEntry -> handleRestoreHistoryEntry(intent)
             MainIntent.ClearHistory -> scope.launch { handleClearHistory() }
+            is MainIntent.DeleteHistoryEntry -> scope.launch { handleDeleteHistoryEntry(intent.snapshot) }
 
             // ---- Async operations — launched on scope ----
 
@@ -1391,6 +1394,26 @@ class MainStore(
      * owned. Cancel paths otherwise leave a spinner or an old failure placeholder behind.
      */
     private fun cancelTranslationWork() = translationCoordinator.cancel()
+
+    /**
+     * Persists first, like [handleClearHistory], so a failed write leaves the entry visible rather
+     * than showing a deletion that would come back on the next launch.
+     */
+    private suspend fun handleDeleteHistoryEntry(snapshot: HistorySnapshot) {
+        val current = _state.value
+        val removal = removeHistoryEntry(current.history, current.historyIndex, snapshot) ?: return
+        historyRepository.saveHistory(removal.history).fold(
+            success = {
+                _state.update { latest ->
+                    removeHistoryEntry(latest.history, latest.historyIndex, snapshot)
+                        ?.let { latest.copy(history = it.history, historyIndex = it.index) }
+                        ?: latest
+                }
+            },
+            // The repository already records the failure; keep the entry visible for retry.
+            failure = { }
+        )
+    }
 
     private suspend fun handleClearHistory() {
         historyRepository.clearHistory().fold(

@@ -15,4 +15,5 @@ data class TranslationHistoryBarStrings(
     val forwardTooltip: String,
     val ocr: OcrSplitLabels,
     val documentTranslateTooltip: String,
+    val historyTooltip: String = "",
 )

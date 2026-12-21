@@ -13,7 +13,8 @@ internal fun buildHistoryDialogState(
     mainState: MainState,
     localizer: LocalizationManager,
     onEntrySelected: (HistorySnapshot) -> Unit,
-    onClearAll: () -> Unit
+    onClearAll: () -> Unit,
+    onDelete: (HistorySnapshot) -> Unit
 ): HistoryDialogState {
     val fmt = SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault())
     val services = mainState.availableServices
@@ -43,8 +44,27 @@ internal fun buildHistoryDialogState(
         clearAllLabel = localizer.getString("common.clear_all"),
         closeLabel = localizer.getString("common.close"),
         restoreTooltip = localizer.getString("history_dialog.restore_tooltip"),
+        searchPlaceholder = localizer.getString("history_dialog.search_placeholder"),
+        noMatchesMessage = localizer.getString("history_dialog.no_matches"),
+        deleteLabel = localizer.getString("history_dialog.delete_selected"),
         entries = entries,
         onEntrySelected = onEntrySelected,
-        onClearAll = onClearAll
+        onClearAll = onClearAll,
+        onDelete = onDelete
     )
+}
+
+/**
+ * The entries whose full source or translation contains every word of [query], ignoring case.
+ * Matches the stored text rather than the shortened cells, so a word past the cut still finds it.
+ */
+internal fun filterHistoryEntries(entries: List<HistoryEntryState>, query: String): List<HistoryEntryState> {
+    val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (words.isEmpty()) return entries
+    return entries.filter { entry ->
+        words.all { word ->
+            entry.snapshot.inputText.contains(word, ignoreCase = true) ||
+                entry.snapshot.translatedText.contains(word, ignoreCase = true)
+        }
+    }
 }

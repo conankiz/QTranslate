@@ -22,7 +22,11 @@ data class HistoryDialogState(
     val clearAllLabel: String,
     val closeLabel: String,
     val restoreTooltip: String,
+    val searchPlaceholder: String,
+    val noMatchesMessage: String,
+    val deleteLabel: String,
     val entries: List<HistoryEntryState>,
     val onEntrySelected: (HistorySnapshot) -> Unit,
-    val onClearAll: () -> Unit
+    val onClearAll: () -> Unit,
+    val onDelete: (HistorySnapshot) -> Unit
 )

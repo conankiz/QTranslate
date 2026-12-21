@@ -28,10 +28,12 @@ class TranslationHistoryBar(
     private val onOcrSettings: () -> Unit,
     private val onDocumentTranslate: () -> Unit,
     private val onOpenOcrWorkspace: (OcrWorkspaceStart) -> Unit = {},
+    private val onShowHistory: () -> Unit = {},
 ) : JPanel(BorderLayout()), Renderable<TranslationHistoryBarState>, DensityAware {
 
     private val backwardButton = createButtonWithIcon(iconManager, Icons.NAV_BACK, 16)
     private val forwardButton = createButtonWithIcon(iconManager, Icons.NAV_FORWARD, 16)
+    private val historyButton = createButtonWithIcon(iconManager, Icons.HISTORY, 16)
     private val imageTranslateButton = OcrSplitButton(onImageTranslate, onOcrSettings, onOpenOcrWorkspace)
     private val documentTranslateButton = createButtonWithIcon(iconManager, Icons.DOCUMENT, 16)
 
@@ -52,6 +54,8 @@ class TranslationHistoryBar(
         add(Box.createHorizontalStrut(UIScale.scale(BUTTON_GAP)))
         add(forwardButton)
         add(Box.createHorizontalStrut(UIScale.scale(BUTTON_GAP)))
+        add(historyButton)
+        add(Box.createHorizontalStrut(UIScale.scale(BUTTON_GAP)))
         add(statusLabel)
     }
 
@@ -66,7 +70,7 @@ class TranslationHistoryBar(
     override var density: Density = Density.COMFORTABLE
         set(value) {
             field = value
-            listOf(backwardButton, forwardButton, documentTranslateButton).forEach {
+            listOf(backwardButton, forwardButton, historyButton, documentTranslateButton).forEach {
                 ChromeButtons.apply(it, value, ChromeButtons.Role.ICON)
             }
             imageTranslateButton.density = value
@@ -77,6 +81,7 @@ class TranslationHistoryBar(
     init {
         backwardButton.addActionListener { onBackward() }
         forwardButton.addActionListener { onForward() }
+        historyButton.addActionListener { onShowHistory() }
         documentTranslateButton.addActionListener { onDocumentTranslate() }
 
         // The centre, not LINE_START: BorderLayout gives an edge its whole preferred width, so the
@@ -136,6 +141,7 @@ class TranslationHistoryBar(
 
         backwardButton.toolTipText = state.strings.backwardTooltip
         forwardButton.toolTipText = state.strings.forwardTooltip
+        historyButton.toolTipText = state.strings.historyTooltip
         documentTranslateButton.toolTipText = state.strings.documentTranslateTooltip
     }
 }

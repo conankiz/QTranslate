@@ -108,6 +108,8 @@ class MainContentView(
     private val onOpenOcrSettings: () -> Unit,
     /** Opens the OCR Workspace without a capture: empty, at the file chooser, or pasting. */
     private val onOpenOcrWorkspace: (OcrWorkspaceStart) -> Unit = {},
+    /** Opens the translation history dialog. */
+    private val onShowHistory: () -> Unit = {},
     /**
      * Opens the document translation dialog, with [java.io.File] when one is already chosen --
      * a document pasted into the input pane, for instance.
@@ -136,6 +138,7 @@ class MainContentView(
         onOcrSettings = onOpenOcrSettings,
         onDocumentTranslate = { onOpenDocumentTranslation(null) },
         onOpenOcrWorkspace = { onOpenOcrWorkspace(it) },
+        onShowHistory = { onShowHistory() },
     )
 
     private fun selectService(type: ServiceRole, serviceId: String) {
@@ -709,6 +712,7 @@ class MainContentView(
                 strings = TranslationHistoryBarStrings(
                     backwardTooltip = localizer.getString("main_window_history_bar.backward_tooltip"),
                     forwardTooltip = localizer.getString("main_window_history_bar.forward_tooltip"),
+                    historyTooltip = localizer.getString("main_window_history_bar.history_tooltip"),
                     ocr = OcrSplitLabels(
                         defaultTooltip = localizer.getString("ocr_workspace.default_tooltip", localizer.getString(when (ocrDefault) {
                             OcrPostSelectionAction.SHOW_ACTIONS -> "settings_ocr.post_show_actions"

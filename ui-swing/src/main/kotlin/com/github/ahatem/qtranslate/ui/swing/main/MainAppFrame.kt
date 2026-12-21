@@ -320,6 +320,7 @@ class MainAppFrame(
         onOpenSnippingTool = { command -> openSnippingTool(command) },
         onOpenOcrSettings = { openSettingsDialog(openToOcr = true) },
         onOpenOcrWorkspace = { start -> ensureOcrWorkspace()?.present(start) },
+        onShowHistory = { showHistoryDialog() },
         onOpenDocumentTranslation = { file ->
             if (file != null) documentTranslationDialog.openWith(file) else documentTranslationDialog.open()
         },
@@ -2201,7 +2202,8 @@ class MainAppFrame(
                     mainStore.dispatch(MainIntent.RestoreHistoryEntry(snapshot))
                     historyDialog.isVisible = false
                 },
-                onClearAll = { mainStore.dispatch(MainIntent.ClearHistory) }
+                onClearAll = { mainStore.dispatch(MainIntent.ClearHistory) },
+                onDelete = { snapshot -> mainStore.dispatch(MainIntent.DeleteHistoryEntry(snapshot)) }
             )
         )
     }

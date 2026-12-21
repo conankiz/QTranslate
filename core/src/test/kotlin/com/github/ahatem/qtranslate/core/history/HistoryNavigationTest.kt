@@ -23,4 +23,16 @@ class HistoryNavigationTest {
         assertEquals(1, restoredHistoryIndex(listOf(first, first), 0, first))
         assertEquals(2, restoredHistoryIndex(history, 2, first.copy(inputText = "absent")))
     }
+
+    @Test fun `removing an entry keeps the cursor on the same neighbour`() {
+        val third = HistorySnapshot("third", "three", "en", "fr", "test", timestamp = 3)
+        val all = listOf(first, second, third)
+
+        assertEquals(HistoryRemoval(listOf(second, third), 2), removeHistoryEntry(all, 3, first))
+        assertEquals(HistoryRemoval(listOf(first, second), 1), removeHistoryEntry(all, 1, third))
+        assertEquals(HistoryRemoval(listOf(first, third), 1), removeHistoryEntry(all, 2, second))
+        assertEquals(HistoryRemoval(emptyList(), 0), removeHistoryEntry(listOf(first), 1, first))
+        assertEquals(HistoryRemoval(listOf(first), 1), removeHistoryEntry(listOf(first, first), 2, first))
+        assertNull(removeHistoryEntry(all, 3, first.copy(inputText = "absent")))
+    }
 }
